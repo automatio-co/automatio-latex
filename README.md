@@ -38,8 +38,8 @@ Who only compiles your document needs none of this, the file `paper.ama` with th
 
 ## Tested, and not
 
-Tested on Linux with pdfLaTeX, XeLaTeX and LuaLaTeX of TeX Live 2022 and 2026. Not tested: the script on Windows and macOS,
-and MiKTeX.
+Tested on Linux with pdfLaTeX, XeLaTeX and LuaLaTeX of TeX Live 2022 and 2026. The script is also tested on Windows and
+macOS, with the texlua of TeX Live. Not tested: MiKTeX.
 
 ## Licence
 

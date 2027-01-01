@@ -34,7 +34,6 @@ jobs:
         with: { name: "out-${{ matrix.name }}", path: "dist\ntest/work/*.png\ntest/work/*.pdf" }
   script:
     runs-on: ${{ matrix.os }}
-    continue-on-error: true
     timeout-minutes: 15
     strategy:
       fail-fast: false
