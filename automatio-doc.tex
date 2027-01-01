@@ -128,13 +128,14 @@ Sets options for all that follows.
 \item[\option{source}] \texttt{footnote} puts sources and day in a footnote, \texttt{none} (the default) does not. For other
   words in the footnote: \verb|\renewcommand\automationote[2]{Found at #1 on #2}|.
 \item[\option{missing}] what a table shows for a value that was not found, \texttt{-{}-} by default.
-\item[\option{spec}] the column types of a table, for example \texttt{lS[table-format=3.2]}.
+\item[\option{spec}] the column types of a table, for example \texttt{l@\{\textbackslash quad\}rr}.
 \end{description}
 \end{command}
 
 \section{The files}
 
-\LaTeX\ writes the questions to \meta{document}\texttt{.amq}, the script writes the answers to \meta{document}\texttt{.ama}.
+\LaTeX\ writes the questions to \meta{document}\texttt{.amq}, and the script puts the answers in
+\meta{document}\texttt{.ama}.
 Keep the second one with your document, also when you send it to a publisher: with it, nobody needs the script or a key. It is
 \LaTeX\ code with one block for each question. You can correct an answer there by hand, it is not asked again. When you delete
 a block, its question is asked at the next run.
