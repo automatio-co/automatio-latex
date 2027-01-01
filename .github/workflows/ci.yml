@@ -4,7 +4,6 @@ permissions: { contents: read }
 jobs:
   test:
     runs-on: ubuntu-latest
-    continue-on-error: true
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -33,3 +32,22 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: "out-${{ matrix.name }}", path: "dist\ntest/work/*.png\ntest/work/*.pdf" }
+  script:
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, arch: windows, program: bin/windows/luatex.exe }
+          - { os: macos-latest, arch: universal-darwin, program: bin/universal-darwin/luatex }
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sSL -o luatex.tar.xz https://mirror.ctan.org/systems/texlive/tlnet/archive/luatex.${{ matrix.arch }}.tar.xz
+          mkdir tl && tar xJf luatex.tar.xz -C tl && find tl -type f
+          name=texlua; [ "$RUNNER_OS" = Windows ] && name=texlua.exe
+          cp "tl/${{ matrix.program }}" "$(dirname "tl/${{ matrix.program }}")/$name"
+          bash test/script.sh "$PWD/$(dirname "tl/${{ matrix.program }}")/$name"
