@@ -12,6 +12,7 @@
 \newcommand\meta[1]{\textit{$\langle$#1$\rangle$}}
 \newcommand\option[1]{\texttt{#1}}
 \newenvironment{command}[1]{\par\bigskip\noindent\hspace*{-1.5em}#1\par\nopagebreak\smallskip\noindent\ignorespaces}{\par}
+\emergencystretch=3em
 \setlength\parindent{0pt}\setlength\parskip{5pt plus 2pt}
 \title{\textsf{automatio}: answers from the web in a \LaTeX\ document}
 \author{Automatio\thanks{\url{https://automatio.ai}, \href{mailto:support@automatio.ai}{support@automatio.ai}}}
@@ -134,8 +135,7 @@ Sets options for all that follows.
 
 \section{The files}
 
-\LaTeX\ writes the questions to \meta{document}\texttt{.amq}, and the script puts the answers in
-\meta{document}\texttt{.ama}.
+The questions are in \meta{document}\texttt{.amq} and the answers in \meta{document}\texttt{.ama}.
 Keep the second one with your document, also when you send it to a publisher: with it, nobody needs the script or a key. It is
 \LaTeX\ code with one block for each question. You can correct an answer there by hand, it is not asked again. When you delete
 a block, its question is asked at the next run.
