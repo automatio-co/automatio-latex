@@ -47,7 +47,6 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           curl -sSL -o luatex.tar.xz https://mirror.ctan.org/systems/texlive/tlnet/archive/luatex.${{ matrix.arch }}.tar.xz
-          mkdir tl && tar xJf luatex.tar.xz -C tl && find tl -type f
-          name=texlua; [ "$RUNNER_OS" = Windows ] && name=texlua.exe
-          cp "tl/${{ matrix.program }}" "$(dirname "tl/${{ matrix.program }}")/$name"
-          bash test/script.sh "$PWD/$(dirname "tl/${{ matrix.program }}")/$name"
+          mkdir tl && tar xJf luatex.tar.xz -C tl
+          if [ "$RUNNER_OS" = Windows ]; then choco install vcredist2010 -y --no-progress | tail -3; fi
+          bash test/script.sh "$PWD/$(dirname "tl/${{ matrix.program }}")/texlua"
