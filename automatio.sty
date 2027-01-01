@@ -1,0 +1,183 @@
+%% automatio.sty: answers from the web in a LaTeX document
+%% Copyright 2027 Automatio. LaTeX Project Public License 1.3c or later.
+%% The package writes the questions of a document to <document>.amq. The script automatio.lua asks them and writes the
+%% answers to <document>.ama, which the package reads at the next run, as with BibTeX.
+\NeedsTeXFormat{LaTeX2e}[2020-10-01]
+\RequirePackage{expl3,xparse,pdftexcmds,url}
+\ProvidesExplPackage{automatio}{2027-01-01}{1.0.0}{Answers from the web, kept beside the document}
+
+\msg_new:nnn { automatio } { open }
+  { #1~question(s)~without~an~answer.~Run~"texlua~automatio.lua~\c_sys_jobname_str"~and~then~LaTeX~again. }
+\msg_new:nnn { automatio } { columns }
+  { "\iow_char:N\\automatiorows"~takes~one~to~nine~columns~and~got~#1. }
+
+\iow_new:N \g__automatio_questions_iow
+\int_new:N \g__automatio_open_int
+\seq_new:N \g__automatio_asked_seq
+\str_new:N \l__automatio_id_str
+\seq_new:N \l__automatio_columns_seq
+\seq_new:N \l__automatio_cells_seq
+\tl_new:N \l__automatio_body_tl
+\tl_new:N \l__automatio_rows_tl
+\str_new:N \l__automatio_url_str
+\tl_new:N \l__automatio_spec_tl
+
+\iow_open:Nn \g__automatio_questions_iow { \c_sys_jobname_str .amq }
+
+\keys_define:nn { automatio }
+  {
+    source .choice: ,
+    source / footnote .code:n = { \bool_set_true:N \l__automatio_note_bool } ,
+    source / none .code:n = { \bool_set_false:N \l__automatio_note_bool } ,
+    missing .tl_set:N = \l__automatio_missing_tl ,
+    missing .initial:n = { -- } ,
+    spec .tl_set:N = \l__automatio_userspec_tl ,
+  }
+\bool_new:N \l__automatio_note_bool
+\NewDocumentCommand \automatiosetup { m } { \keys_set:nn { automatio } {#1} }
+
+% The file with the answers consists of these two commands. #1 number, #2 date, #3 addresses, then the answer.
+\cs_new_protected:Npn \AutomatioText #1#2#3#4
+  { \__automatio_keep:nnn {#1} {#2} {#3} \tl_gset:cn { g__automatio_answer_#1_tl } {#4} }
+\cs_new_protected:Npn \AutomatioRows #1#2#3#4#5
+  {
+    \__automatio_keep:nnn {#1} {#2} {#3}
+    \tl_gset:cn { g__automatio_spec_#1_tl } {#4}
+    \tl_gset:cn { g__automatio_answer_#1_tl } {#5}
+  }
+\cs_new_protected:Npn \__automatio_keep:nnn #1#2#3
+  {
+    \tl_if_exist:cF { g__automatio_answer_#1_tl }
+      {
+        \tl_new:c { g__automatio_answer_#1_tl }
+        \tl_new:c { g__automatio_spec_#1_tl }
+        \tl_new:c { g__automatio_date_#1_tl }
+        \clist_new:c { g__automatio_sources_#1_clist }
+      }
+    \tl_gset:cn { g__automatio_date_#1_tl } {#2}
+    \clist_gset:cn { g__automatio_sources_#1_clist } {#3}
+  }
+
+% Writes the question down and finds its number. #1 columns, #2 question. The answer exists: #3, or not: #4.
+\cs_new_protected:Npn \__automatio_find:nnTF #1#2
+  {
+    \str_set:Nx \l__automatio_id_str { \use:c { pdf@mdfivesum } { \tl_to_str:n { #1 | #2 } } }
+    \seq_if_in:NVF \g__automatio_asked_seq \l__automatio_id_str
+      {
+        \seq_gput_right:NV \g__automatio_asked_seq \l__automatio_id_str
+        \iow_now:Nx \g__automatio_questions_iow { number~ \l__automatio_id_str }
+        \tl_if_empty:nF {#1} { \iow_now:Nx \g__automatio_questions_iow { columns~ \tl_to_str:n {#1} } }
+        \iow_now:Nx \g__automatio_questions_iow { question~ \tl_to_str:n {#2} }
+        \tl_if_exist:cF { g__automatio_answer_ \l__automatio_id_str _tl } { \int_gincr:N \g__automatio_open_int }
+      }
+    \tl_if_exist:cTF { g__automatio_answer_ \l__automatio_id_str _tl }
+      {
+        \tl_gset_eq:Nc \automatiodate { g__automatio_date_ \l__automatio_id_str _tl }
+        \clist_gset_eq:Nc \g__automatio_sources_clist { g__automatio_sources_ \l__automatio_id_str _clist }
+        \use_i:nn
+      }
+      { \tl_gclear:N \automatiodate \clist_gclear:N \g__automatio_sources_clist \use_ii:nn }
+  }
+\cs_generate_variant:Nn \seq_if_in:NnF { NV }
+\clist_new:N \g__automatio_sources_clist
+\tl_new:N \automatiodate
+
+% The addresses behind the last answer, as links when hyperref is loaded. The file has \% and \# in them.
+\NewDocumentCommand \automatiosources { }
+  {
+    \bool_set_true:N \l__automatio_first_bool
+    \clist_map_inline:Nn \g__automatio_sources_clist
+      {
+        \bool_if:NF \l__automatio_first_bool { ,~ }
+        \bool_set_false:N \l__automatio_first_bool
+        \str_set:Nn \l__automatio_url_str {##1}
+        \str_replace_all:Nxx \l__automatio_url_str { \c_backslash_str \c_percent_str } { \c_percent_str }
+        \str_replace_all:Nxx \l__automatio_url_str { \c_backslash_str \c_hash_str } { \c_hash_str }
+        \exp_args:NV \url \l__automatio_url_str
+      }
+  }
+\bool_new:N \l__automatio_first_bool
+\cs_generate_variant:Nn \str_replace_all:Nnn { Nxx }
+% What a footnote says, for \renewcommand. #1 the addresses, #2 the day of the answer.
+\cs_new_protected:Npn \automationote #1#2 { #1,~#2 }
+\cs_new_protected:Npn \__automatio_footnote:
+  {
+    \bool_lazy_and:nnT { \l__automatio_note_bool } { ! \clist_if_empty_p:N \g__automatio_sources_clist }
+      { \footnote { \automationote { \automatiosources } { \automatiodate } } }
+  }
+
+\cs_new_protected:Npn \__automatio_open: { \mode_leave_vertical: \textbf { ?? } }
+
+\NewDocumentCommand \automatio { O{} m }
+  {
+    \group_begin:
+    \keys_set:nn { automatio } {#1}
+    \__automatio_find:nnTF { } {#2}
+      { \tl_use:c { g__automatio_answer_ \l__automatio_id_str _tl } \__automatio_footnote: }
+      { \__automatio_open: }
+    \group_end:
+  }
+\NewDocumentCommand \automatiotable { O{} m m }
+  {
+    \group_begin:
+    \keys_set:nn { automatio } {#1}
+    \__automatio_find:nnTF {#2} {#3}
+      {
+        \tl_set_eq:Nc \l__automatio_spec_tl { g__automatio_spec_ \l__automatio_id_str _tl }
+        \tl_if_empty:NF \l__automatio_userspec_tl { \tl_set_eq:NN \l__automatio_spec_tl \l__automatio_userspec_tl }
+        \seq_set_split:Nnn \l__automatio_columns_seq { ; } {#2}
+        \tl_set:Nx \l__automatio_body_tl { \seq_use:Nn \l__automatio_columns_seq { & } }
+        \tl_put_right:Nn \l__automatio_body_tl { \\ \__automatio_rule:nn { mid } { \hline } }
+        \tl_map_inline:cn { g__automatio_answer_ \l__automatio_id_str _tl }
+          {
+            \seq_clear:N \l__automatio_cells_seq
+            \tl_map_inline:nn {##1}
+              {
+                \tl_if_empty:nTF {####1}
+                  { \seq_put_right:NV \l__automatio_cells_seq \l__automatio_missing_tl }
+                  { \seq_put_right:Nn \l__automatio_cells_seq {####1} }
+              }
+            \tl_put_right:Nx \l__automatio_body_tl { \seq_use:Nn \l__automatio_cells_seq { & } }
+            \tl_put_right:Nn \l__automatio_body_tl { \\ }
+          }
+        \exp_args:NnV \begin { tabular } \l__automatio_spec_tl
+          \__automatio_rule:nn { top } { \hline }
+          \l__automatio_body_tl
+          \__automatio_rule:nn { bottom } { \hline }
+        \end { tabular }
+        \__automatio_footnote:
+      }
+      { \__automatio_open: }
+    \group_end:
+  }
+% With booktabs its rules, else plain ones.
+\cs_new:Npn \__automatio_rule:nn #1#2 { \cs_if_exist_use:cF { #1 rule } {#2} }
+
+\NewDocumentCommand \automatiorows { O{} m m +m }
+  {
+    \keys_set:nn { automatio } {#1}
+    \__automatio_find:nnTF {#2} {#3}
+      {
+        \seq_set_split:Nnn \l__automatio_columns_seq { ; } {#2}
+        \int_compare:nNnTF { \seq_count:N \l__automatio_columns_seq } > { 9 }
+          { \msg_error:nnx { automatio } { columns } { \seq_count:N \l__automatio_columns_seq } }
+          {
+            \cs_generate_from_arg_count:NNnn \__automatio_row: \cs_set_protected:Npn
+              { \seq_count:N \l__automatio_columns_seq } {#4}
+            \tl_map_inline:cn { g__automatio_answer_ \l__automatio_id_str _tl } { \__automatio_row: ##1 }
+          }
+      }
+      { }
+  }
+
+\AtEndDocument
+  {
+    \iow_close:N \g__automatio_questions_iow
+    \int_compare:nNnT { \g__automatio_open_int } > { 0 }
+      { \msg_warning:nnx { automatio } { open } { \int_use:N \g__automatio_open_int } }
+  }
+
+% Read with the ordinary meaning of all characters, before babel gives some of them another one.
+\ExplSyntaxOff
+\InputIfFileExists{\jobname.ama}{}{}
+\endinput

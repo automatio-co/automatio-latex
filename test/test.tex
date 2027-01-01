@@ -1,0 +1,27 @@
+% Every command once, with babel's short forms switched on and with a source in the footnote.
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman,english]{babel}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{automatio}
+\begin{document}
+\selectlanguage{ngerman}
+\section{A title: \automatio{SHAKY title}}
+First: \automatio[source=footnote]{Where is caf\'e \& bar in Köln, 50\% off?}
+
+Again: \automatio{Where is caf\'e \& bar in Köln, 50\% off?}
+
+Failing: \automatio{ENDS badly}. Nothing: \automatio{NOTHING there}.
+
+\begin{table}
+  \caption{A table. Source: \automatiotable{River; Length in km}{Rivers} \automatiosources, \automatiodate}
+\end{table}
+
+\automatiotable[spec=|c|c|, missing=none]{River; Length in km}{Rivers}
+
+\automatiorows{River; Length in km}{Rivers}{<#1=#2>}
+
+\newcommand\length[1]{\automatiotable{Name; Value}{Lengths of #1}}
+\length{rivers}
+\end{document}

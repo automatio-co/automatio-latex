@@ -1,0 +1,6 @@
+test/work/
+dist/
+*.aux
+*.log
+*.out
+*.amq

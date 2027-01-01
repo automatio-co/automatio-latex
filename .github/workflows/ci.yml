@@ -1,0 +1,31 @@
+name: CI
+on: { push: { branches: [main] }, pull_request: {} }
+permissions: { contents: read }
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: today, image: "texlive/texlive:latest" }
+          - { name: "2022", image: "texlive/texlive:TL2022-historic" }
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: apt-get update -qq; apt-get install -yqq python3 curl poppler-utils > /dev/null
+      - run: bash test/run.sh
+      - if: always()
+        run: tail -n 40 test/work/*.1.txt test/work/*.2.txt test/work/ask.txt test/work/*.ama test/work/stand_in.log; head -60 test/work/*latex.txt
+      - name: Documentation and the archive for CTAN
+        if: matrix.name == 'today' && hashFiles('automatio-doc.tex') != ''
+        run: |
+          for i in 1 2 3; do pdflatex -interaction=nonstopmode -halt-on-error automatio-doc > doc.txt || { tail -40 doc.txt; exit 1; }; done
+          grep -i "warning\|overfull" doc.txt || true
+          mkdir -p dist/automatio && cp README.md LICENSE automatio.sty automatio.lua automatio-doc.tex automatio-doc.ama automatio-doc.pdf dist/automatio/
+          (cd dist && zip -qr automatio.zip automatio); pdftoppm -r 80 -png automatio-doc.pdf dist/page
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "out-${{ matrix.name }}", path: "dist\ntest/work/*.png\ntest/work/*.pdf" }
