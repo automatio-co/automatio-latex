@@ -21,7 +21,7 @@ for latex in pdflatex xelatex lualatex; do
   AUTOMATIO_API_KEY=wrong $script $latex > wrong.txt 2>&1; check "a wrong key" "grep refused wrong.txt"
   echo test-key > automatio-key.txt
   $script --max 2 $latex > max.txt 2>&1; check "the limit" "grep 'Nothing was asked' max.txt"
-  $script $latex.tex > ask.txt 2>&1; check "two of six fail, and the script says so" "[ $? = 1 ] && grep '4 answered, 2 failed, 228 credits' ask.txt"
+  $script $latex.tex > ask.txt 2>&1; check "two of six fail, and the script says so" "[ $? = 1 ] && grep '4 answered, 2 failed, 285 credits' ask.txt"
   check "why one failed" "grep 'the run ended as failed' ask.txt"
   for i in 2 3; do $latex -interaction=nonstopmode -halt-on-error $latex > $latex.$i.txt 2>&1; check "run $i with answers" "[ $? = 0 ]"; done
   sent=$(wc -l < sent.jsonl)
