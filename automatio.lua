@@ -198,6 +198,8 @@ local plain = {
 local function tex(text)
   text = text:gsub("[\\{}$&#%%_%^~<>|%[%]]", special)
   text = text:gsub("[\xC2\xE2\xEF][\x80-\xBF]+", plain)
+  -- Straight quotes become pairs, those at the start of a word open.
+  text = (" " .. text):gsub('([%s(%[])"', "%1``"):gsub('"', "''"):gsub("([%s(%[])'(%w)", "%1`%2"):sub(2)
   return (text:gsub("^%s+", ""):gsub("%s+$", ""):gsub("%s*\n%s*\n%s*", "\\par "):gsub("%s*\n%s*", "\\newline "))
 end
 

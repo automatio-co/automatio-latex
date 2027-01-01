@@ -1,0 +1,160 @@
+% automatio-doc.tex: documentation of the package automatio. LPPL 1.3c or later.
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,xcolor,listings,xurl}
+\usepackage[a4paper,margin=3cm]{geometry}
+\usepackage[colorlinks,allcolors=teal!60!black]{hyperref}
+\usepackage{automatio}
+\lstset{language=[LaTeX]TeX,basicstyle=\small\ttfamily,columns=fullflexible,keepspaces,backgroundcolor=\color{black!4},
+  frame=single,framerule=0pt,framesep=6pt,breaklines,texcsstyle=*\color{teal!60!black},
+  moretexcs={automatio,automatiotable,automatiorows,automatiosources,automatiodate,automatiosetup,automationote}}
+\newcommand\cs[1]{\texttt{\textbackslash#1}}
+\newcommand\meta[1]{\textit{$\langle$#1$\rangle$}}
+\newcommand\option[1]{\texttt{#1}}
+\newenvironment{command}[1]{\par\bigskip\noindent\hspace*{-1.5em}#1\par\nopagebreak\smallskip\noindent\ignorespaces}{\par}
+\setlength\parindent{0pt}\setlength\parskip{5pt plus 2pt}
+\title{\textsf{automatio}: answers from the web in a \LaTeX\ document}
+\author{Automatio\thanks{\url{https://automatio.ai}, \href{mailto:support@automatio.ai}{support@automatio.ai}}}
+\date{Version 1.0.0, 1 January 2027}
+\begin{document}
+\maketitle
+
+This package puts facts and tables from the web in a document, with their sources. You write the question where the answer
+belongs. A script asks the open questions and writes the answers to a file beside the document, as Bib\TeX\ does with
+references. So the document compiles offline, and it says the same thing tomorrow.
+
+The answers come from a large language model at \href{https://automatio.ai}{automatio.ai} that searches the web. \textbf{It can
+be wrong:} look at the sources before you print.
+
+\section{An example}
+
+\begin{lstlisting}
+\usepackage{booktabs}
+\usepackage{automatio}
+...
+\automatio[source=footnote]{When did Donald Knuth receive the Turing Award,
+  and for what? One sentence.}
+
+\automatiotable{element; symbol; boiling point in K}{The noble gases from
+  helium to radon, lightest first}
+\end{lstlisting}
+
+gives
+
+\begin{quote}
+\automatio[source=footnote]{When did Donald Knuth receive the Turing Award,
+  and for what? One sentence.}
+
+\medskip
+\automatiotable{element; symbol; boiling point in K}{The noble gases from
+  helium to radon, lightest first}
+\end{quote}
+
+These are answers of \automatiodate. Both together cost 144 credits. The sources of the table are printed with
+\cs{automatiosources}:
+
+{\small\automatiosources}
+
+\section{How to use it}
+
+You need \texttt{texlua}, which comes with \TeX\ Live and MiK\TeX, and \texttt{curl}, which comes with Windows, macOS and
+most Linux systems.
+
+\begin{enumerate}
+\item Get an account at \href{https://automatio.ai}{automatio.ai}. It is free to start with 1,000 credits and no card; paid
+  plans start at \$18 a month.
+\item Make an API key there under Integrations, API keys, and switch on agent runs for it. Put it in the file
+  \texttt{automatio-key.txt} in your home folder, or in the environment variable \texttt{AUTOMATIO\_API\_KEY}. Never put it in
+  a document.
+\item Run \LaTeX, the script, and \LaTeX\ again (twice when there are new footnotes):
+\begin{lstlisting}[language=]
+pdflatex paper
+texlua automatio.lua paper
+pdflatex paper
+\end{lstlisting}
+\end{enumerate}
+
+\texttt{automatio.lua} lies beside \texttt{automatio.sty}. When your \TeX\ system installed the package,
+\texttt{kpsewhich} knows where it is. On Linux and macOS:
+
+\begin{lstlisting}[language=]
+texlua "$(kpsewhich automatio.lua)" paper
+\end{lstlisting}
+
+The script asks only what has no answer yet. Its options:
+
+\begin{tabular}{@{}ll@{}}
+\texttt{-{}-again} & ask all questions of the document once more\\
+\texttt{-{}-max 5} & ask nothing when more than this many questions are open (20)\\
+\texttt{-{}-help}, \texttt{-{}-version} &
+\end{tabular}
+
+Until a question has an answer, the document shows \textbf{??} and \LaTeX\ gives a warning.
+
+\section{The commands}
+
+A question is plain text. Write \verb|\%|, \verb|\&|, \verb|\$|, \verb|\#| and \verb|\_| as always, they reach the service
+without the backslash. Questions in an argument of your own command work too.
+
+\begin{command}{\cs{automatio}\texttt{[}\meta{options}\texttt{]\{}\meta{question}\texttt{\}}}
+The answer as text, at most about 600 characters.
+\end{command}
+
+\begin{command}{\cs{automatiotable}\texttt{[}\meta{options}\texttt{]\{}\meta{columns}\texttt{\}\{}\meta{question}\texttt{\}}}
+The answer as a \texttt{tabular}. \meta{columns} are names with semicolons between them, with units where they matter.
+Columns with numbers only are aligned to the right. With \textsf{booktabs} the table has its rules.
+\end{command}
+
+\begin{command}{\cs{automatiorows}\texttt{[}\meta{options}\texttt{]\{}\meta{columns}\texttt{\}\{}\meta{question}\texttt{\}\{}\meta{code}\texttt{\}}}
+Runs \meta{code} once for each row, with the values in \texttt{\#1}, \texttt{\#2} and so on, for at most nine columns. This
+draws the boiling points with the answer from above, at no further cost:
+\begin{lstlisting}
+\automatiorows{element; symbol; boiling point in K}{The noble gases from
+  helium to radon, lightest first}{\makebox[2em][l]{#2}%
+  \textcolor{teal!50}{\rule{\dimexpr #3pt\relax}{1.5ex}}~#3\,K\par}
+\end{lstlisting}
+\automatiorows{element; symbol; boiling point in K}{The noble gases from
+  helium to radon, lightest first}{\makebox[2em][l]{#2}%
+  \textcolor{teal!50}{\rule{\dimexpr #3pt\relax}{1.5ex}}~#3\,K\par}
+\end{command}
+
+\begin{command}{\cs{automatiosources}, \cs{automatiodate}}
+The addresses behind the last answer, as links when \textsf{hyperref} is loaded, and its day.
+\end{command}
+
+\begin{command}{\cs{automatiosetup}\texttt{\{}\meta{options}\texttt{\}}}
+Sets options for all that follows.
+\begin{description}
+\item[\option{source}] \texttt{footnote} puts sources and day in a footnote, \texttt{none} (the default) does not. For other
+  words in the footnote: \verb|\renewcommand\automationote[2]{Found at #1 on #2}|.
+\item[\option{missing}] what a table shows for a value that was not found, \texttt{-{}-} by default.
+\item[\option{spec}] the column types of a table, for example \texttt{lS[table-format=3.2]}.
+\end{description}
+\end{command}
+
+\section{The files}
+
+\LaTeX\ writes the questions to \meta{document}\texttt{.amq}, the script writes the answers to \meta{document}\texttt{.ama}.
+Keep the second one with your document, also when you send it to a publisher: with it, nobody needs the script or a key. It is
+\LaTeX\ code with one block for each question. You can correct an answer there by hand, it is not asked again. When you delete
+a block, its question is asked at the next run.
+
+\section{What goes where}
+
+The text of a question and the names of its columns go to automatio.ai, nothing else of your document. \textsf{automatio.sty}
+starts no program and needs no \texttt{-{}-shell-escape}. The script gives the key to \texttt{curl} through a pipe, not on the
+command line.
+
+\section{Tested, and not}
+
+Tested on Linux with pdf\LaTeX, Xe\LaTeX\ and Lua\LaTeX\ of \TeX\ Live 2022 and 2026. Not tested: the script on Windows and
+macOS, and MiK\TeX.
+
+This package is made by Automatio, the company behind automatio.ai, and it was written with the help of an AI coding tool.
+Problems and questions: \url{https://github.com/automatio-co/automatio-latex/issues}.
+
+Copyright 2027 Automatio. This work may be distributed and/or modified under the conditions of the \LaTeX\ Project Public
+License, version 1.3c or later. It has the status ``maintained'', and its maintainer is Automatio. It consists of the files
+\texttt{automatio.sty}, \texttt{automatio.lua}, \texttt{automatio-doc.tex} and \texttt{automatio-doc.ama}.
+
+\end{document}

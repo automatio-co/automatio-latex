@@ -1,0 +1,19 @@
+% Answers for the package automatio. You may correct them here, they are not asked again.
+
+%% 8B54CAE15C0EF239B52CCCFB1B8563A8
+% When did Donald Knuth receive the Turing Award, and for what? One sentence.
+% 21 credits
+\AutomatioText{8B54CAE15C0EF239B52CCCFB1B8563A8}{2027-01-01}{https://amturing.acm.org/award_winners/knuth_1013846.cfm,https://en.wikipedia.org/wiki/Donald_Knuth}{%
+Donald Knuth received the ACM A.M. Turing Award in 1974 for a number of major contributions to the analysis of algorithms and the design of programming languages, and in particular for his continuing contributions to `The Art of Computer Programming'.}
+
+%% 305639E4FF1DB4553757BA0DD01411DC
+% element; symbol; boiling point in K
+% The noble gases from helium to radon, lightest first
+% 123 credits
+\AutomatioRows{305639E4FF1DB4553757BA0DD01411DC}{2027-01-01}{https://en.wikipedia.org/wiki/Noble_gas_(data_page),https://en.wikipedia.org/wiki/Krypton,https://chem.libretexts.org/Bookshelves/Inorganic_Chemistry/Supplemental_Modules_and_Websites_(Inorganic_Chemistry)/Descriptive_Chemistry/Elements_Organized_by_Block/2_p-Block_Elements/Group_18\%3A_The_Noble_Gases/1Group_18\%3A_Properties_of_Nobel_Gases}{llr}{%
+  {{Helium}{He}{4.2221}}%
+  {{Neon}{Ne}{27.104}}%
+  {{Argon}{Ar}{87.302}}%
+  {{Krypton}{Kr}{119.93}}%
+  {{Xenon}{Xe}{165.051}}%
+  {{Radon}{Rn}{211.5}}}

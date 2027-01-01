@@ -19,6 +19,10 @@ jobs:
       - run: bash test/run.sh
       - if: always()
         run: tail -n 40 test/work/*.1.txt test/work/*.2.txt test/work/ask.txt test/work/*.ama test/work/stand_in.log; head -60 test/work/*latex.txt
+      - name: Installed as TeX Live does it
+        run: |
+          home=$(kpsewhich -var-value TEXMFHOME); mkdir -p "$home/tex/latex/automatio" && cp automatio.sty automatio.lua "$home/tex/latex/automatio/"
+          pdflatex --version | head -1; cd /tmp; kpsewhich automatio.lua; texlua "$(kpsewhich automatio.lua)" --version | grep 1.0.0
       - name: Documentation and the archive for CTAN
         if: matrix.name == 'today' && hashFiles('automatio-doc.tex') != ''
         run: |
